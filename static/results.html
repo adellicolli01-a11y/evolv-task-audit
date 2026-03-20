@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Results — Evolv AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .results-hero {
+      padding: 48px 0 24px;
+      text-align: center;
+    }
+    .results-hero .brand { margin-bottom: 14px; }
+    .results-hero h1 { margin-bottom: 0; }
+
+    .score-card {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 40px 28px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .score-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,198,157,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .score-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #00d4a8, #00c69d, #00b08a);
+    }
+    .score-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .score-card p {
+      font-size: 0.9rem;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    .section { margin-bottom: 28px; }
+    .section h2 { margin-bottom: 4px; }
+    .section > p { margin-bottom: 16px; font-size: 0.88rem; }
+
+    .wins-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .cta-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      margin: 28px 0 72px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #00d4a8, #00c69d, #00b08a);
+    }
+    .cta-card h2 { margin-bottom: 8px; }
+    .cta-card p {
+      margin-bottom: 24px;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 0.9rem;
+    }
+    .cta-buttons { display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="results-hero">
+      <div class="brand">Evolv AI</div>
+      <div style="height:12px;"></div>
+      <h1>Your audit is ready</h1>
+    </div>
+
+    <div class="card score-card">
+      <div class="score-label">Automatable</div>
+      <div class="score-number" id="scoreNum">—</div>
+      <p>of your recurring tasks could be handed off to AI</p>
+    </div>
+
+    <div class="section">
+      <h2>Your quick wins</h2>
+      <p>Highest-impact, easiest to start — ranked by ROI.</p>
+      <div class="wins-card" id="quickWins"></div>
+    </div>
+
+    <div class="cta-card">
+      <h2>What's next?</h2>
+      <p>Download your report, then book a free strategy call to see exactly how we'd build this for you.</p>
+      <div class="cta-buttons">
+        <a id="pdfBtn" href="#" class="btn btn-primary">⬇ Download PDF Report</a>
+        <a href="https://cal.com/evolv.one/ai-strategy-analysis-intro?overlayCalendar=true"
+           target="_blank" class="btn btn-secondary">
+          Book a Free Strategy Call
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const results = JSON.parse(sessionStorage.getItem('results') || '{}');
+    if (!results || !results.task_automation_pct) { window.location.href = '/'; }
+
+    document.getElementById('scoreNum').textContent = results.task_automation_pct + '%';
+
+    const winsDiv = document.getElementById('quickWins');
+    (results.quick_wins || []).slice(0, 5).forEach((win, i) => {
+      const item = document.createElement('div');
+      item.className = 'win-item';
+      item.innerHTML = `
+        <div class="win-num">${i + 1}</div>
+        <div style="color: var(--text-2); font-size: 0.9rem; line-height: 1.6;">${win}</div>
+      `;
+      winsDiv.appendChild(item);
+    });
+
+    if (results.pdf_url) {
+      document.getElementById('pdfBtn').href = results.pdf_url;
+      document.getElementById('pdfBtn').setAttribute('download', '');
+    }
+  </script>
+</body>
+</html>

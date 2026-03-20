@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Audit — Evolv AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    body { background: var(--bg); }
+    .stat-num { color: var(--accent) !important; }
+
+    .hero {
+      padding: 64px 0 36px;
+      text-align: center;
+    }
+    .hero .brand { margin-bottom: 20px; }
+    .hero .pill-badge { margin-bottom: 24px; }
+    .hero h1 {
+      margin-bottom: 16px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero > .container > p {
+      margin-bottom: 40px;
+      max-width: 360px;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .stats {
+      display: flex;
+      gap: 0;
+      justify-content: center;
+      margin-bottom: 44px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      max-width: 380px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .stat {
+      flex: 1;
+      text-align: center;
+      padding: 18px 12px;
+      position: relative;
+    }
+    .stat + .stat::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 1px;
+      background: var(--border);
+    }
+    .stat-num { font-size: 1.35rem; font-weight: 700; color: var(--accent); letter-spacing: -0.03em; }
+    .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .form-card { max-width: 420px; margin: 0 auto 80px; }
+    .form-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text);
+      text-align: center;
+    }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="brand">Evolv AI</div>
+      <div style="height: 16px;"></div>
+      <div class="pill-badge">Free · Takes 10 minutes</div>
+      <div style="height: 20px;"></div>
+      <h1>What % of your business could you <span class="accent">automate?</span></h1>
+      <p>An AI interview that maps every recurring task in your business and scores what you could hand off.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num">10 min</div>
+          <div class="stat-label">Interview</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">60–70%</div>
+          <div class="stat-label">Avg automatable</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">Free</div>
+          <div class="stat-label">PDF report</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <div class="form-title">Start your free audit</div>
+      <form id="startForm">
+        <div class="form-group">
+          <label for="name">Your name</label>
+          <input type="text" id="name" placeholder="Jane Smith" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="business">Business name</label>
+          <input type="text" id="business" placeholder="Acme Co." required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="jane@acme.com" required autocomplete="email">
+        </div>
+        <div style="margin-top: 8px;">
+          <button type="submit" class="btn btn-primary" id="startBtn">
+            Get my free report →
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('startForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('startBtn');
+      btn.disabled = true;
+      btn.textContent = 'Starting...';
+
+      const name = document.getElementById('name').value.trim();
+      const business = document.getElementById('business').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      try {
+        const res = await fetch('/api/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, business_name: business, email }),
+        });
+        if (!res.ok) throw new Error('Server error');
+        const data = await res.json();
+        sessionStorage.setItem('session_id', data.session_id);
+        sessionStorage.setItem('opening_message', data.message);
+        sessionStorage.setItem('prospect_name', name);
+        window.location.href = '/chat';
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Get my free report →';
+        alert('Something went wrong. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>
